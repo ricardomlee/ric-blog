@@ -14,7 +14,7 @@ export const SITE = {
   editPost: {
     enabled: false,
     text: "Edit page",
-    url: "https://github.com/ricardomlee/ric-hugo/edit/main/",
+    url: "https://github.com/ricardomlee/ric-blog/edit/main/",
   },
   dynamicOgImage: true,
   dir: "ltr",

@@ -44,7 +44,7 @@ title: RTCP协议的不同实现对比（RIST vs WebRTC）
         3. 根据包到来的时间计算nack发送时间
         4. 添加到missing队列
         
-        ```jsx
+        ```c
         static inline void receiver_mark_missing(struct rist_flow *f, struct rist_peer *peer, uint32_t current_seq, uint64_t rtt) {
         	uint32_t counter = 1;
         	uint64_t packet_time_last = 0;

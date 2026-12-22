@@ -1,32 +1,46 @@
+const fontCache = new Map<string, Promise<ArrayBuffer>>();
+
 async function loadGoogleFont(
   font: string,
   text: string,
   weight: number
 ): Promise<ArrayBuffer> {
-  const API = `https://fonts.googleapis.com/css2?family=${font}:wght@${weight}&text=${encodeURIComponent(text)}`;
+  const uniqueText = Array.from(new Set(text)).sort().join("");
+  const cacheKey = `${font}:${weight}:${uniqueText}`;
+  const cached = fontCache.get(cacheKey);
+  if (cached) return cached;
 
-  const css = await (
-    await fetch(API, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1",
-      },
-    })
-  ).text();
+  const promise = (async () => {
+    const API = `https://fonts.googleapis.com/css2?family=${font}:wght@${weight}&text=${encodeURIComponent(uniqueText)}`;
 
-  const resource = css.match(
-    /src: url\((.+?)\) format\('(opentype|truetype)'\)/
-  );
+    const css = await (
+      await fetch(API, {
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1",
+        },
+      })
+    ).text();
 
-  if (!resource) throw new Error("Failed to download dynamic font");
+    const resource = css.match(
+      /src: url\((.+?)\) format\('(opentype|truetype)'\)/
+    );
 
-  const res = await fetch(resource[1]);
+    if (!resource) {
+      throw new Error(`Failed to download dynamic font: ${font} (${weight})`);
+    }
 
-  if (!res.ok) {
-    throw new Error("Failed to download dynamic font. Status: " + res.status);
-  }
+    const res = await fetch(resource[1]);
 
-  return res.arrayBuffer();
+    if (!res.ok) {
+      throw new Error("Failed to download dynamic font. Status: " + res.status);
+    }
+
+    return res.arrayBuffer();
+  })();
+
+  fontCache.set(cacheKey, promise);
+  return promise;
 }
 
 async function loadGoogleFonts(
@@ -34,24 +48,48 @@ async function loadGoogleFonts(
 ): Promise<
   Array<{ name: string; data: ArrayBuffer; weight: number; style: string }>
 > {
+  const asciiText = text.replace(/[^\x20-\x7E]/g, "") || " ";
+  const nonAsciiText = text.replace(/[\x00-\x7F]/g, "");
+
   const fontsConfig = [
     {
       name: "IBM Plex Mono",
       font: "IBM+Plex+Mono",
       weight: 400,
       style: "normal",
+      subset: asciiText,
     },
     {
       name: "IBM Plex Mono",
       font: "IBM+Plex+Mono",
       weight: 700,
       style: "bold",
+      subset: asciiText,
     },
   ];
 
+  if (nonAsciiText.length > 0) {
+    fontsConfig.push(
+      {
+        name: "Noto Sans SC",
+        font: "Noto+Sans+SC",
+        weight: 400,
+        style: "normal",
+        subset: nonAsciiText,
+      },
+      {
+        name: "Noto Sans SC",
+        font: "Noto+Sans+SC",
+        weight: 700,
+        style: "bold",
+        subset: nonAsciiText,
+      }
+    );
+  }
+
   const fonts = await Promise.all(
-    fontsConfig.map(async ({ name, font, weight, style }) => {
-      const data = await loadGoogleFont(font, text, weight);
+    fontsConfig.map(async ({ name, font, weight, style, subset }) => {
+      const data = await loadGoogleFont(font, subset, weight);
       return { name, data, weight, style };
     })
   );

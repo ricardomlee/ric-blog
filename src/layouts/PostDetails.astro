@@ -77,9 +77,11 @@ const allPosts = posts.map(({ data: { title }, id, filePath }) => ({
 
 const currentPostIndex = allPosts.findIndex(a => a.id === post.id);
 
-const prevPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
+const prevPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
 const nextPost =
-  currentPostIndex !== allPosts.length ? allPosts[currentPostIndex + 1] : null;
+  currentPostIndex >= 0 && currentPostIndex < allPosts.length - 1
+    ? allPosts[currentPostIndex + 1]
+    : null;
 ---
 
 <Layout {...layoutProps}>
@@ -119,19 +121,15 @@ const nextPost =
     <EditPost class="sm:hidden" {hideEditPost} {post} />
 
     <ul class="mt-4 mb-8 flex flex-wrap gap-4 sm:my-8">
-      {tags.map(tag => <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />)}
+      {
+        tags
+          .filter(tag => tag && tag.trim() !== "")
+          .map(tag => <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />)
+      }
     </ul>
 
     <!-- Utterances Comments -->
-    <div id="utterances-thread" class="my-8">
-      <Fragment set:html={`<script src="https://utteranc.es/client.js"
-        repo="ricardomlee/utterances"
-        issue-term="title"
-        theme="github-light"
-        crossorigin="anonymous"
-        label="comment"
-      ></script>`} />
-    </div>
+    <div id="utterances-thread" class="my-8"></div>
 
     <BackToTopButton />
 
@@ -178,6 +176,8 @@ const nextPost =
   /** Create a progress indicator
    *  at the top */
   function createProgressBar() {
+    if (document.getElementById("myBar")) return;
+
     // Create the main container div
     const progressContainer = document.createElement("div");
     progressContainer.className =
@@ -199,18 +199,19 @@ const nextPost =
   /** Update the progress bar
    *  when user scrolls */
   function updateScrollProgress() {
+    if (window.__postScrollProgressBound) return;
+    window.__postScrollProgressBound = true;
+
     document.addEventListener("scroll", () => {
       const winScroll =
         document.body.scrollTop || document.documentElement.scrollTop;
       const height =
         document.documentElement.scrollHeight -
         document.documentElement.clientHeight;
-      const scrolled = (winScroll / height) * 100;
-      if (document) {
-        const myBar = document.getElementById("myBar");
-        if (myBar) {
-          myBar.style.width = scrolled + "%";
-        }
+      const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+      const myBar = document.getElementById("myBar");
+      if (myBar) {
+        myBar.style.width = scrolled + "%";
       }
     });
   }
@@ -223,6 +224,7 @@ const nextPost =
       document.querySelectorAll("h2, h3, h4, h5, h6")
     );
     for (const heading of headings) {
+      if (heading.querySelector(".heading-link")) continue;
       heading.classList.add("group");
       const link = document.createElement("a");
       link.className =
@@ -245,6 +247,7 @@ const nextPost =
     const codeBlocks = Array.from(document.querySelectorAll("pre"));
 
     for (const codeBlock of codeBlocks) {
+      if (codeBlock.querySelector(".copy-code")) continue;
       const wrapper = document.createElement("div");
       wrapper.style.position = "relative";
 
@@ -289,29 +292,50 @@ const nextPost =
   }
   attachCopyButtons();
 
-  // Mermaid Diagrams
-  if (document.querySelector(".mermaid")) {
-    import("mermaid").then(({ default: mermaid }) => {
-      mermaid.initialize({
-        startOnLoad: false,
-        theme: document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "default",
-      });
-      mermaid.run();
-    });
-  }
+  /** Mount Utterances comments with theme sync */
+  function mountUtterances() {
+    const container = document.getElementById("utterances-thread");
+    if (!container) return;
 
-  /* Go to page start after page swap */
-  document.addEventListener("astro:after-swap", () => {
-    window.scrollTo({ left: 0, top: 0, behavior: "instant" });
-    // Re-render mermaid on page swap (view transitions)
-    if (document.querySelector(".mermaid")) {
-      import("mermaid").then(({ default: mermaid }) => {
-        mermaid.initialize({
-          startOnLoad: false,
-          theme: document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "default",
-        });
-        mermaid.run();
+    const getUtterancesTheme = () =>
+      document.documentElement.getAttribute("data-theme") === "dark"
+        ? "github-dark"
+        : "github-light";
+
+    container.innerHTML = "";
+    const script = document.createElement("script");
+    script.src = "https://utteranc.es/client.js";
+    script.async = true;
+    script.setAttribute("repo", "ricardomlee/utterances");
+    script.setAttribute("issue-term", "title");
+    script.setAttribute("theme", getUtterancesTheme());
+    script.setAttribute("crossorigin", "anonymous");
+    script.setAttribute("label", "comment");
+    container.appendChild(script);
+
+    if (!window.__utterancesThemeObserver) {
+      window.__utterancesThemeObserver = new MutationObserver(() => {
+        const iframe = document.querySelector("iframe.utterances-frame");
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage(
+            { type: "set-theme", theme: getUtterancesTheme() },
+            "https://utteranc.es"
+          );
+        }
+      });
+      window.__utterancesThemeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
       });
     }
-  });
+  }
+  mountUtterances();
+
+  /* Go to page start after page swap */
+  if (!window.__postAfterSwapBound) {
+    window.__postAfterSwapBound = true;
+    document.addEventListener("astro:after-swap", () => {
+      window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+    });
+  }
 </script>

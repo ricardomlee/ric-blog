@@ -1,6 +1,5 @@
 ---
-description: ''
-
+description: "为校园网环境下的实验室 GPU 服务器配置免费域名与动态域名解析（DDNS）。"
 pubDatetime: 2019-11-03 20:01:05+08:00
 tags:
 - 笔记

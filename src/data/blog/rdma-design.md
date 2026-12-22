@@ -1,6 +1,5 @@
 ---
-description: ''
-
+description: "Designing an RDMA-based transport library aligned with Media Transport Library (MTL) for Media Communication Mesh."
 pubDatetime: 2024-06-17
 tags:
 - Network

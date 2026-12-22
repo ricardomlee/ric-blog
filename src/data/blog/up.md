@@ -1,6 +1,5 @@
 ---
-description: ''
-
+description: "在 Unraid 中通过 Docker 版 Transmission 命令行制作并发布 PT 种子的操作记录。"
 pubDatetime: 2020-03-21 18:28:09+08:00
 tags:
 - 笔记

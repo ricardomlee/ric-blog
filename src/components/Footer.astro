@@ -5,9 +5,10 @@ import Socials from "./Socials.astro";
 
 const sinceYear = SITE.since;
 const currentYear = new Date().getFullYear();
-const copyrightYear = sinceYear && sinceYear !== currentYear
-  ? `${sinceYear} - ${currentYear}`
-  : `${currentYear}`;
+const copyrightYear =
+  sinceYear && sinceYear !== currentYear
+    ? `${sinceYear} - ${currentYear}`
+    : `${currentYear}`;
 
 type Props = {
   noMarginTop?: boolean;

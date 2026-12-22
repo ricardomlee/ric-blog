@@ -1,6 +1,5 @@
 ---
-description: ''
-
+description: "在普通 PC / NEC 二合一平板上安装完整 Chrome OS（支持 Google Play 与 Linux）的折腾记录。"
 pubDatetime: 2020-05-26 17:08:00+08:00
 tags:
 - 笔记

@@ -1,6 +1,5 @@
 ---
-description: ''
-
+description: "在 Windows 下使用 VS Code 结合 WSL 与 GCC 搭建 C/C++ 编译和调试环境。"
 pubDatetime: 2019-08-29 13:20:31+08:00
 tags:
 - 笔记
@@ -162,7 +161,7 @@ F5开始调试，Debug > Add Configuration...C++ (GDB/LLDB)
 创建workspace, 复制三个 .json 文件到 .vscode文件夹
 需要修改的内容：
 - tasks.json:
-```json
+```text
 "args": [
                 "-g",
                 "-o",
@@ -171,7 +170,7 @@ F5开始调试，Debug > Add Configuration...C++ (GDB/LLDB)
             ],
 ```
 - launch.json:
-```json
+```text
 "program": ".out路径"
 ...
 "cwd": "工程目录"

@@ -4,6 +4,7 @@ description: 'no'
 pubDatetime: 2021-11-14
 tags:
 - Others
+draft: true
 title: Install and Configure Xray (Draft)
 ---
 

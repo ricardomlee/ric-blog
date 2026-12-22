@@ -61,7 +61,7 @@ In DHCP, set range and default DNS
 
 # Install OpenWRT
 
-Downlaod the latest rootfs.tar.gz from [http://downloads.openwrt.org/releases/23.05.2/targets/x86/64/](http://downloads.openwrt.org/releases/23.05.2/targets/x86/64/)
+Download the latest rootfs.tar.gz from [http://downloads.openwrt.org/releases/23.05.2/targets/x86/64/](http://downloads.openwrt.org/releases/23.05.2/targets/x86/64/)
 
 Upload to pve’s CT template
 

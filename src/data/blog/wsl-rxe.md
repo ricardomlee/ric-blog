@@ -1,6 +1,5 @@
 ---
-description: ''
-
+description: "在 WSL2 中编译内核模块并搭建 Soft-RoCE（RDMA）开发与测试环境的完整指南。"
 pubDatetime: 2024-07-31
 tags:
 - Network
