@@ -42,7 +42,3 @@ Podman uses aardvark-dns as default dns server, before using we need to install 
 sudo pacman -S aardvark-dns
 ```
 
-## TODO
-
-- [ ]  non-sudo user
-- [ ]  youki runtime

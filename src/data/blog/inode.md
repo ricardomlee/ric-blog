@@ -1,6 +1,5 @@
 ---
-description: ''
-
+description: "排查 Unraid 下创建硬链接后 inode 编号不同导致无法硬链接的原因与解决方案。"
 pubDatetime: 2020-03-23 21:50:41+08:00
 tags:
 - 笔记

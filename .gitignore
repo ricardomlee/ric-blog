@@ -24,8 +24,4 @@ pnpm-debug.log*
 .idea/
 
 # pagefind
-
-public/pagefindnode_modules/
-.astro/
-dist/
 public/pagefind/

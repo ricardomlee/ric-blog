@@ -1,6 +1,5 @@
 ---
-description: ''
-
+description: "记录个人博客从 Hexo + GitHub Pages 迁移至 Hugo + Cloudflare Pages 的进度。"
 pubDatetime: 2021-09-11 19:38:36+08:00
 tags: []
 title: 博客迁移计划
