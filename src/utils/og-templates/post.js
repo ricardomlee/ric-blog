@@ -130,6 +130,7 @@ export default async post => {
             type: "div",
             props: {
               style: {
+                position: "relative",
                 border: "4px solid #000",
                 background: "#fefbfb",
                 borderRadius: "4px",
@@ -155,9 +156,10 @@ export default async post => {
                       type: "p",
                       props: {
                         style: {
-                          fontSize: 72,
+                          fontSize: 64,
+                          lineHeight: 1.35,
                           fontWeight: "bold",
-                          maxHeight: "84%",
+                          maxHeight: "82%",
                           overflow: "hidden",
                         },
                         children: post.data.title,
